@@ -1,7 +1,80 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-24T18:12:56Z",
+  "generated_at": "2026-12-30T13:05:17Z",
   "plugins": [
+    {
+      "id": "bark",
+      "name": "Bark Push",
+      "version": "0.3.1",
+      "api_version": "1",
+      "kind": "channel",
+      "runtime": "js",
+      "min_core": "0.3.1",
+      "category": "delivery",
+      "icon": "bell",
+      "description": "Push RSS article summaries to iOS/macOS via Bark (official api.day.app or self-hosted server), formatted like Telegram Compact Card.",
+      "description_i18n": {
+        "en": "Push RSS article summaries to iOS/macOS via Bark (official api.day.app or self-hosted server), formatted like Telegram Compact Card.",
+        "zh": "通过 Bark 向 iOS/macOS 推送文章摘要卡片（参考 Telegram 摘要模式排版，支持官方 api.day.app 与自建服务端）。"
+      },
+      "homepage": "https://feedcourier.ellery.me/plugins/js-plugins",
+      "repository": "https://github.com/ElleryHe/FeedCourier-Plugins/tree/main/plugins/channels/bark",
+      "hooks": [],
+      "permissions": [
+        "network"
+      ],
+      "allowed_hosts": [
+        "api.day.app"
+      ],
+      "latest": "0.3.1",
+      "versions": [
+        {
+          "version": "0.3.1",
+          "min_core": "0.3.1",
+          "path": "plugins/channels/bark/0.3.1/plugin.js",
+          "sha256": "9b994cdf8ce0bb996cda27b3a9a0e725cbc887602a133ea483e3af93e5ae9e16",
+          "changelog_path": "plugins/channels/bark/0.3.1/CHANGELOG.md",
+          "changelog": "# 0.3.1\n\n- Initial release of the official **Bark Push** single-file JS channel plugin (`Plugin API v1`).\n- Formats iOS/macOS notifications in FeedCourier's **Telegram Compact Card (摘要模式)** style: concise headline, clean summary with duplicate-title suppression, compact editorial footer (`— Source · Author · YYYY-MM-DD HH:MM`), tap-to-open article URL, and optional HTTPS feed favicon.\n- Supports official `https://api.day.app` as well as self-hosted Bark servers with optional HTTP Basic Auth, interruption levels (`active`, `timeSensitive`, `passive`, `critical`), custom notification group, and custom sound."
+        }
+      ]
+    },
+    {
+      "id": "bluesky",
+      "name": "Bluesky",
+      "version": "0.3.8",
+      "api_version": "1",
+      "kind": "channel",
+      "runtime": "js",
+      "min_core": "0.3.8",
+      "category": "delivery",
+      "icon": "cloud",
+      "description": "Publish RSS entries to Bluesky (bsky.social or self-hosted PDS) with official @atproto/api RichText facets, smart image/link embeds, session token reuse, and point-budget rate limits.",
+      "description_i18n": {
+        "en": "Publish RSS entries to Bluesky (bsky.social or self-hosted PDS) with official @atproto/api RichText facets, smart image/link embeds, session token reuse, and point-budget rate limits.",
+        "zh": "将 RSS 文章发布到 Bluesky（官方 bsky.social 或自建 PDS），适配官方 @atproto/api 富文本解析、智能配图/外链卡片、会话令牌复用与积分速率控制。"
+      },
+      "homepage": "https://feedcourier.ellery.me/plugins/js-plugins",
+      "repository": "https://github.com/ElleryHe/FeedCourier-Plugins/tree/main/plugins/channels/bluesky",
+      "hooks": [],
+      "permissions": [
+        "network"
+      ],
+      "allowed_hosts": [
+        "bsky.social",
+        "*.bsky.network"
+      ],
+      "latest": "0.3.8",
+      "versions": [
+        {
+          "version": "0.3.8",
+          "min_core": "0.3.8",
+          "path": "plugins/channels/bluesky/0.3.8/plugin.js",
+          "sha256": "402395dddc71d0b0e75c96cdce6993b219b775c6da104b40780971897c734314",
+          "changelog_path": "plugins/channels/bluesky/0.3.8/CHANGELOG.md",
+          "changelog": "# 0.3.8\n\n- Initial release of the official **Bluesky** single-file JS channel plugin (`Plugin API v1`, `min_core: \"0.3.8\"`).\n- Adapts the official **`@atproto/api` (`0.34.3`) `RichText`** detection engine and IANA TLD list for exact UTF-8 byte-offset `app.bsky.richtext.facet` generation (URL links, `#hashtags`, `$cashtags`, and `@mentions` with cached `resolveHandle` DID lookup).\n- Supports official `https://bsky.social` and self-hosted AT Protocol PDS endpoints via App Password authentication, with encrypted `fc.accountState` JWT session reuse and proactive `refreshSession` rotation to stay comfortably below Bluesky's `createSession` (`30 / 5min`, `300 / day`) limits.\n- Declares recommended account rate limits (`min_interval_secs: 2`, `hourly_quota: 1500`, `daily_quota: 10500`) matching Bluesky's point-based write budget (`5,000 pts/hr`, `35,000 pts/day`, `3 pts/post`) and propagates `429` (`ratelimit-reset` / `retry-after`) into shared credential-group cooldowns.\n- Supports `auto`, `images_only`, `external_card`, and `none` embed modes with up to 4 auto-compressed images (`<= 976 KB` + `aspectRatio`) via `fc.fetchImageForUpload` and `com.atproto.repo.uploadBlob`."
+        }
+      ]
+    },
     {
       "id": "link-rewrite",
       "name": "Link Rewrite (YOURLS)",
@@ -13,6 +86,10 @@
       "category": "links",
       "icon": "link",
       "description": "Rewrite outgoing article links using one or more self-hosted YOURLS short-link providers at delivery time, with SQLite caching, domain exclusions, and optional strict retry mode.",
+      "description_i18n": {
+        "en": "Rewrite outgoing article links using one or more self-hosted YOURLS short-link providers at delivery time, with SQLite caching, domain exclusions, and optional strict retry mode.",
+        "zh": "在推送渲染阶段通过一个或多个自建 YOURLS 短链服务重写文章链接，内置 SQLite 缓存、域名排除规则与可选严格重试模式。"
+      },
       "homepage": "https://feedcourier.ellery.me/plugins/link-rewrite",
       "repository": "https://github.com/ElleryHe/FeedCourier",
       "hooks": [
@@ -20,7 +97,10 @@
       ],
       "permissions": [
         "network"
-      ]
+      ],
+      "allowed_hosts": [],
+      "latest": "0.3.1",
+      "versions": []
     },
     {
       "id": "ntfy",
@@ -28,18 +108,34 @@
       "version": "0.3.1",
       "api_version": "1",
       "kind": "channel",
-      "runtime": "bridge",
+      "runtime": "js",
       "min_core": "0.3.1",
       "category": "delivery",
       "icon": "bell",
-      "description": "Reference HTTP Bridge channel plugin delivering RSS articles as push notifications to ntfy.sh or self-hosted ntfy servers with topic, priority, tags, and bearer token auth.",
-      "homepage": "https://feedcourier.ellery.me/plugins/bridge-channels",
-      "repository": "https://github.com/ElleryHe/FeedCourier-Plugins/tree/main/channels/ntfy",
-      "image": "ghcr.io/elleryhe/feedcourier-plugin-ntfy:latest",
-      "compose_snippet": "services:\n  feedcourier-ntfy:\n    build: ./channels/ntfy\n    environment:\n      BRIDGE_SECRET: \"replace-with-strong-secret\"\n      PORT: \"8787\"\n    restart: unless-stopped",
+      "description": "Deliver RSS articles as push notifications to ntfy.sh or self-hosted ntfy servers with topic, priority, tags, click URL, and optional bearer token auth.",
+      "description_i18n": {
+        "en": "Deliver RSS articles as push notifications to ntfy.sh or self-hosted ntfy servers with topic, priority, tags, click URL, and optional bearer token auth.",
+        "zh": "将 RSS 文章推送到 ntfy.sh 或自建 ntfy 服务器，支持自定义主题、优先级、标签、点击跳转链接与可选 Bearer Token 认证。"
+      },
+      "homepage": "https://feedcourier.ellery.me/plugins/js-plugins",
+      "repository": "https://github.com/ElleryHe/FeedCourier-Plugins/tree/main/plugins/channels/ntfy",
       "hooks": [],
       "permissions": [
         "network"
+      ],
+      "allowed_hosts": [
+        "ntfy.sh"
+      ],
+      "latest": "0.3.1",
+      "versions": [
+        {
+          "version": "0.3.1",
+          "min_core": "0.3.1",
+          "path": "plugins/channels/ntfy/0.3.1/plugin.js",
+          "sha256": "1e59d211b57a8fec4c1cf2d59d40b41226485d5d0785c23bef58414f76685ba5",
+          "changelog_path": "plugins/channels/ntfy/0.3.1/CHANGELOG.md",
+          "changelog": "# 0.3.1\n\n- Migrated `ntfy` from the legacy out-of-process HTTP Bridge sidecar to a single-file ES Module (`plugin.js`, Plugin API v1) running directly inside FeedCourier's sandboxed JS runtime.\n- Preserved all hardening rules: strict `server_url` normalization (rejects embedded credentials, strips query/fragment and trailing slashes), RFC 2047 UTF-8 Base64 `Title` encoding for non-ASCII titles, code-point-safe `<= 4096` UTF-8 byte truncation, and `429` (`Retry-After`) / `5xx` / `4xx` retry mapping."
+        }
       ]
     }
   ]
