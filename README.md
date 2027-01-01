@@ -16,6 +16,7 @@ Official single-file JavaScript plugin marketplace, **Plugin API v1** specificat
 
 | Plugin | Kind | Runtime | Description |
 | --- | --- | --- | --- |
+| [**Bluesky**](./plugins/channels/bluesky/) | `channel` | `js` | Publish RSS entries to Bluesky (`bsky.social` or self-hosted PDS) with official `@atproto/api` RichText facets, smart embeds, session reuse, and rate limits (`min_core: 0.3.8`) |
 | [**Bark Push**](./plugins/channels/bark/) | `channel` | `js` | Push RSS article summaries to iOS/macOS via Bark (`api.day.app` or self-hosted) in Telegram Compact Card style |
 | [**ntfy Push**](./plugins/channels/ntfy/) | `channel` | `js` | Deliver RSS articles as push notifications to `ntfy.sh` or self-hosted ntfy servers |
 | [**Link Rewrite (YOURLS)**](./plugins/builtin/link-rewrite/) | `builtin` | `builtin` | Rewrite outgoing article links via self-hosted YOURLS providers with SQLite caching |
@@ -27,6 +28,7 @@ plugins/
   builtin/link-rewrite/              # Built-in Rust plugin manifest & docs
   channels/ntfy/0.3.1/plugin.js      # Official ntfy Push channel plugin
   channels/bark/0.3.1/plugin.js      # Official Bark Push channel plugin (Compact Card style)
+  channels/bluesky/0.3.8/plugin.js   # Official Bluesky channel plugin (@atproto/api RichText)
 docs/
   marketplace.md                     # Marketplace architecture & index.json format
   plugin-api/v1.md                   # Plugin API v1 documentation

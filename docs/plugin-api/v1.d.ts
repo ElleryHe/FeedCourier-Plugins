@@ -30,9 +30,17 @@ export interface JsonSchemaObject {
   [key: string]: unknown;
 }
 
+export interface PluginRateLimitDefaults {
+  min_interval_secs?: number;
+  jitter_max_secs?: number;
+  hourly_quota?: number;
+  daily_quota?: number;
+}
+
 export interface PluginCapabilities {
   supports_html?: boolean;
   max_text_len?: number;
+  default_rate_limit?: PluginRateLimitDefaults;
   [key: string]: unknown;
 }
 
@@ -84,10 +92,43 @@ export interface FcFetchRequest {
   url: string;
   /** Optional request headers. */
   headers?: Record<string, string>;
-  /** Optional UTF-8 request body string. */
+  /** Optional UTF-8 request body string (mutually exclusive with `bodyBase64`). */
   body?: string;
+  /** Optional Base64-encoded binary request body up to 2 MiB decoded (`0.3.8+`). */
+  bodyBase64?: string;
   /** Optional per-request timeout in milliseconds (capped by host policy). */
   timeoutMs?: number;
+}
+
+export interface FcFetchImageOptions {
+  /** Maximum compressed output bytes (default `976562`, clamped to `16 KiB..=10 MiB`). */
+  maxBytes?: number;
+  /** Maximum output width/height in pixels (default `2048`, clamped to `64..=4096`). */
+  maxDimension?: number;
+  /** Optional download/transcode timeout in milliseconds. */
+  timeoutMs?: number;
+}
+
+export interface FcPreparedImage {
+  /** Standard Base64-encoded image bytes ready for `fc.fetch({ bodyBase64 })`. */
+  base64: string;
+  /** Normalized MIME type (`image/jpeg`, `image/png`, or `image/webp`). */
+  mimeType: string;
+  /** Output image width in pixels. */
+  width: number;
+  /** Output image height in pixels. */
+  height: number;
+  /** Raw byte length of the prepared image. */
+  byteLength: number;
+}
+
+export interface FcAccountStateApi {
+  /** Read the encrypted per-account JSON state object (or `null` if unset). */
+  get(): Record<string, unknown> | null;
+  /** Persist an encrypted per-account JSON state object (`<= 32 KiB`) or `null` to clear. */
+  set(value: Record<string, unknown> | null): void;
+  /** Delete persisted account state for this credential group. */
+  delete(): void;
 }
 
 export interface FcFetchResponse {
@@ -104,6 +145,10 @@ export interface FcFetchResponse {
 export interface FcHostApi {
   /** Synchronous SSRF-protected HTTP client (does not follow redirects). Throws Error on network/timeout/policy failure. */
   fetch(req: FcFetchRequest): FcFetchResponse;
+  /** Fetch and auto-compress an image whitelisted from the current entry/feed (`deliver()` only, `0.3.8+`). */
+  fetchImageForUpload?(url: string, opts?: FcFetchImageOptions): FcPreparedImage;
+  /** Encrypted per-account persistent KV store scoped by credential group (`deliver()` & `test()`, `0.3.8+`). */
+  accountState?: FcAccountStateApi;
   /** Compute SHA-256 digest of UTF-8 `input` (`enc`: `"hex"` default, `"base64"`, or `"base64url"`). */
   sha256(input: string, enc?: "hex" | "base64" | "base64url"): string;
   /** Compute lowercase hex MD5 digest of UTF-8 `input`. */
@@ -112,7 +157,7 @@ export interface FcHostApi {
   hmacSha256(message: string, secret: string, enc?: "hex" | "base64" | "base64url"): string;
   /** Encode UTF-8 string to standard Base64. */
   base64Encode(input: string): string;
-  /** Decode standard Base64 string to UTF-8. */
+  /** Decode standard or URL-safe Base64 string to UTF-8. */
   base64Decode(input: string): string;
   /** Encode UTF-8 string to URL-safe Base64 without padding. */
   base64UrlEncode(input: string): string;
@@ -120,6 +165,10 @@ export interface FcHostApi {
   utf8ByteLength(input: string): number;
   /** Truncate `input` on Unicode scalar value boundaries to strictly `<= maxBytes` UTF-8 bytes. */
   truncateUtf8Bytes(input: string, maxBytes: number): string;
+  /** Return extended Unicode grapheme cluster length (`0.3.8+`). */
+  graphemeLength?(input: string): number;
+  /** Truncate `input` on Unicode grapheme cluster boundaries (`0.3.8+`). */
+  truncateGraphemes?(input: string, maxGraphemes: number, ellipsis?: string): string;
   /** Convert HTML markup into clean plain text. */
   htmlToText(html: string): string;
   /** Current Unix timestamp in whole seconds. */

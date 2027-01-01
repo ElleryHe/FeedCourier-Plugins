@@ -2,25 +2,13 @@ name: Validate Plugin Marketplace
 
 on:
   pull_request:
-    paths:
-      - "plugins/**"
-      - "schema/**"
-      - "templates/**"
-      - "tests/**"
-      - "index.json"
-      - "scripts/build-index.mjs"
-      - ".github/workflows/validate.yml"
+    branches:
+      - main
+      - develop
   push:
     branches:
       - main
-    paths:
-      - "plugins/**"
-      - "schema/**"
-      - "templates/**"
-      - "tests/**"
-      - "index.json"
-      - "scripts/build-index.mjs"
-      - ".github/workflows/validate.yml"
+      - develop
   workflow_dispatch:
 
 permissions:
@@ -45,28 +33,44 @@ jobs:
         with:
           node-version: 24
 
-      - name: Reject manual edits to generated index.json in pull requests
+      - name: Enforce index.json policy and validate plugins against schema (pull request)
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qx "index.json"; then
-            echo "::error::Do not edit root index.json in pull requests; it is rebuilt automatically on merge to main (see CONTRIBUTING.md)."
-            exit 1
-          fi
+          set -euo pipefail
 
-      - name: Validate plugins and manifests against schema (pull request)
-        if: github.event_name == 'pull_request'
-        run: node scripts/build-index.mjs --check
-
-      - name: Validate plugins (and verify index.json freshness when not pending auto-rebuild)
-        if: github.event_name != 'pull_request'
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          if [[ "${BASE_REF}" == "main" && "${HEAD_REF}" == "develop" && "${HEAD_REPO}" == "${BASE_REPO}" ]]; then
+            echo "Detected develop -> main release PR: enforcing strict --check --verify-index."
             node scripts/build-index.mjs --check --verify-index
             exit 0
           fi
+
+          if git diff --name-only "origin/${BASE_REF}...HEAD" | grep -qx "index.json"; then
+            echo "::error::Do not edit root index.json in feature/plugin pull requests; it is rebuilt automatically on merge to develop (see CONTRIBUTING.md)."
+            exit 1
+          fi
+          node scripts/build-index.mjs --check
+
+      - name: Validate plugins and index.json freshness (push / manual dispatch)
+        if: github.event_name != 'pull_request'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" || "${REF_NAME}" == "main" ]]; then
+            node scripts/build-index.mjs --check --verify-index
+            exit 0
+          fi
+
           CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)"
           if printf '%s\n' "${CHANGED}" | grep -Eq '^(plugins/|schema/|scripts/build-index\.mjs$)' && ! printf '%s\n' "${CHANGED}" | grep -qx 'index.json'; then
-            echo "Plugins/schema changed without index.json (merged PR; build-index.yml rebuilds index.json asynchronously); running validation without --verify-index."
+            echo "Plugins/schema changed on develop without index.json (build-index.yml rebuilds index.json asynchronously); running --check."
             node scripts/build-index.mjs --check
           else
             node scripts/build-index.mjs --check --verify-index

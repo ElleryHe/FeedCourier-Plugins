@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **Target the `develop` branch (not `main`)** — `main` is reserved exclusively for release merges from `develop` (publishing the live marketplace `index.json`). All plugin submissions, fixes, and docs PRs must target `develop`.
+> **请将目标分支设为 `develop`（而非 `main`）** — `main` 仅用于从 `develop` 合并发布正式插件市场索引。
+
 ## Plugin Submission
 
 - **Plugin ID**: `<!-- lowercase id matching plugins/<channels|processors>/<id>/ -->`
@@ -21,9 +25,10 @@
 
 ## Submission Checklist
 
+- [ ] Target branch is set to `develop` (not `main`)
 - [ ] Plugin is a self-contained single-file ES Module (`plugin.js`) with **zero `import` statements**
 - [ ] Uses pure ECMAScript + `globalThis.fc` only (no `new URL`, `Buffer`, `AbortSignal`, `fetch`, `console`, `async`/`await`)
 - [ ] Includes `README.md`, `README.zh-CN.md`, and `<version>/CHANGELOG.md`
 - [ ] Unit tests added under `tests/<id>.test.mjs` and pass via `node --test tests/*.test.mjs`
 - [ ] Passes `node scripts/build-index.mjs --check` locally
-- [ ] Do **not** manually edit `index.json` in this PR (GitHub Actions rebuilds `index.json` automatically on merge to `main`)
+- [ ] Do **not** manually edit `index.json` in this PR (GitHub Actions rebuilds `index.json` automatically on merge to `develop`, and promotes it to `main` via release PR)

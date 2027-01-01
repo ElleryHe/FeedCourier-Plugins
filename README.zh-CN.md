@@ -16,6 +16,7 @@
 
 | 插件 | 类型 | 运行时 | 简介 |
 | --- | --- | --- | --- |
+| [**Bluesky**](./plugins/channels/bluesky/README.zh-CN.md) | `channel` | `js` | 发布 RSS 文章至 Bluesky（官方或自建 PDS），内置官方 `@atproto/api` 富文本解析、配图/外链卡片、会话复用与速率控制（`min_core: 0.3.8`） |
 | [**Bark 推送（Bark Push）**](./plugins/channels/bark/README.zh-CN.md) | `channel` | `js` | 通过 Bark（官方 `api.day.app` 或自建服务端）向 iOS/macOS 推送参考 Telegram 摘要模式排版的文章卡片 |
 | [**ntfy 推送（ntfy Push）**](./plugins/channels/ntfy/README.zh-CN.md) | `channel` | `js` | 向 `ntfy.sh` 或自建 ntfy 服务器推送 RSS 文章通知，支持优先级、标签与 Bearer Token 认证 |
 | [**链接替换（YOURLS）**](./plugins/builtin/link-rewrite/README.zh-CN.md) | `builtin` | `builtin` | 在渲染阶段通过自建 YOURLS 服务重写文章链接，内置 SQLite 缓存与严格重试模式 |
@@ -27,6 +28,7 @@ plugins/
   builtin/link-rewrite/              # 官方内置 Rust 插件清单与文档
   channels/ntfy/0.3.1/plugin.js      # 官方 ntfy Push 通道插件
   channels/bark/0.3.1/plugin.js      # 官方 Bark Push 通道插件（摘要卡片风格）
+  channels/bluesky/0.3.8/plugin.js   # 官方 Bluesky 通道插件（内置 @atproto/api 富文本解析）
 docs/
   marketplace.md                     # 市场结构与 index.json 索引说明
   plugin-api/v1.md                   # Plugin API v1 开发文档
